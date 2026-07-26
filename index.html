@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CalmCanvas — AI Journal</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#2d5a3d" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="CalmCanvas" />
+<link rel="apple-touch-icon" href="icon.png" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css"/>
+<!-- Treasures: PDF Export Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+</head>
+<body>
+  <div id="bgLayer" class="bg-layer"></div>
+
+  <!-- Usage Banner -->
+<div class="usage-banner" id="usageBanner" style="display:none;">
+  <div class="usage-banner-inner">
+    <div class="usage-bar-track">
+      <div class="usage-bar-fill" id="usageFill"></div>
+    </div>
+    <div class="usage-text" id="usageText"></div>
+  </div>
+</div>
+
+  <!-- Daily Affirmation Banner -->
+<div class="affirmation-banner" id="affirmationBanner">
+  <div class="affirmation-inner">
+    <div class="affirmation-label">🌿 Today's affirmation</div>
+    <div class="affirmation-text" id="affirmationText"></div>
+    <button class="affirmation-dismiss" onclick="dismissAffirmation()">✕</button>
+  </div>
+</div>
+  <!-- Offline indicator -->
+<div class="offline-indicator" id="offlineIndicator">
+  <span>📡</span> You're offline — entries save locally and sync when you're back
+</div>
+  <!-- Mobile top bar -->
+<div class="mobile-topbar">
+  <div class="mobile-brand">
+    <span>🌿</span> CalmCanvas
+  </div>
+</div>
+
+<!-- Mobile bottom navigation — 5 items -->
+<div class="mobile-nav-v2">
+  <button class="mnav-btn" data-view="entries" onclick="navigate('entries'); setMobileActive(this)">
+    <div class="mnav-icon">📖</div>
+    <span class="mnav-label">Entries</span>
+  </button>
+  <button class="mnav-btn" data-view="gratitude" onclick="navigate('gratitude'); setMobileActive(this)">
+    <div class="mnav-icon">🌻</div>
+    <span class="mnav-label">Gratitude</span>
+  </button>
+  <!-- Journal — center primary -->
+  <button class="mnav-btn mnav-journal" data-view="journal" onclick="navigate('journal'); setMobileActive(this)">
+    <div class="mnav-journal-pill">
+      <div class="mnav-journal-icon">✍️</div>
+    </div>
+    <span class="mnav-label">Journal</span>
+  </button>
+  <button class="mnav-btn" data-view="insights" onclick="navigate('insights'); setMobileActive(this)">
+    <div class="mnav-icon">🌙</div>
+    <span class="mnav-label">Insights</span>
+  </button>
+  <button class="mnav-btn" data-view="profile" onclick="openProfilePage()">
+    <div class="mnav-icon" id="mnavProfileAvatar">
+      <span id="mnavProfileInitial">?</span>
+    </div>
+    <span class="mnav-label">You</span>
+  </button>
+</div>
+
+  <!-- ===== APP WRAPPER ===== -->
+  <div class="app">
+
+    <!-- ===== SIDEBAR (left panel) ===== -->
+    <aside class="sidebar">
+
+      <!-- Brand -->
+      <div class="brand">
+        <span class="brand-icon">🌿</span>
+        <div>
+          <div class="brand-name">CalmCanvas</div>
+          <div class="brand-tagline">by Kalam & Canvas</div>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="nav">
+  <button class="nav-btn active" data-view="journal" onclick="navigate('journal')">
+    ✍️ Journal
+  </button>
+  <button class="nav-btn" data-view="entries" onclick="navigate('entries')">
+    📖 Past Entries
+    <span class="nav-badge" id="entryCountBadge"></span>
+  </button>
+  <button class="nav-btn" data-view="insights" onclick="navigate('insights')">
+    🌙 Insights
+  </button>
+  <button class="nav-btn" data-view="clarity" onclick="navigate('clarity')">
+    ✦ My Clarity
+  </button>
+  <button class="nav-btn" data-view="gratitude" onclick="navigate('gratitude')">
+  🌻 Gratitude
+  </button>
+  <button class="nav-btn" data-view="portrait" onclick="navigate('portrait')">
+  🎨 Inner Portrait
+</button>
+  <button class="nav-btn" data-view="brainstorm" onclick="navigate('brainstorm')">
+  🌊 Brainstorm
+</button>
+<button class="nav-btn" data-view="treasures" onclick="navigate('treasures')">
+  💎 Treasures
+</button>
+</nav>
+  <button class="nav-btn profile-sidebar-btn" onclick="openProfilePage()">
+  <div class="sidebar-profile-avatar" id="sidebarProfileAvatar">
+    <span id="sidebarProfileInitial">?</span>
+  </div>
+  <div class="sidebar-profile-info">
+    <div class="sidebar-profile-name" id="sidebarProfileName">Loading...</div>
+    <div class="sidebar-profile-email" id="sidebarProfileEmail"></div>
+  </div>
+</button>
+  
+
+      <!-- Sidebar footer -->
+      <div class="sidebar-footer">
+        write. reflect. understand.
+      </div>
+
+    </aside>
+
+    <!-- ===== MAIN AREA (right side) ===== -->
+    <main class="main">
+
+      <!-- ─── VIEW 1: JOURNAL ─────────────────── -->
+      <div class="view active" id="view-journal">
+
+        <!-- Greeting -->
+        <div class="greeting">
+          <div class="greeting-date" id="greetDate"></div>
+          <h1 class="greeting-main" id="greetMain"></h1>
+          <p class="greeting-sub" id="greetSub"></p>
+        </div>
+
+        <!-- Quick Access — paid features shelf -->
+        <div class="feature-shelf">
+          <div class="feature-shelf-track" id="featureShelfTrack">
+
+            <div class="feature-pill-card" onclick="navigate('clarity'); setMobileActive(document.querySelector('[data-view=clarity]'))">
+              <div class="fpc-icon">✦</div>
+              <div class="fpc-name">Clarity</div>
+              <div class="fpc-badge" style="background:rgba(122,184,155,0.2);color:#3a6b50;border-color:rgba(122,184,155,0.35);">Free</div>
+            </div>
+
+            <div class="feature-pill-card" onclick="navigate('portrait'); setMobileActive(document.querySelector('[data-view=portrait]'))">
+              <div class="fpc-icon">🪞</div>
+              <div class="fpc-name">Portrait</div>
+              <div class="fpc-badge studio">Studio</div>
+            </div>
+
+            <div class="feature-pill-card" onclick="navigate('treasures'); setMobileActive(document.querySelector('[data-view=treasures]'))">
+              <div class="fpc-icon">💎</div>
+              <div class="fpc-name">Treasures</div>
+              <div class="fpc-badge studio">Studio</div>
+            </div>
+
+            <div class="feature-pill-card" onclick="navigate('brainstorm'); setMobileActive(document.querySelector('[data-view=brainstorm]'))">
+              <div class="fpc-icon">🌊</div>
+              <div class="fpc-name">Brainstorm</div>
+              <div class="fpc-badge">Plus</div>
+            </div>
+
+          </div>
+        </div> 
+
+        <!-- Mood selector -->
+        <div class="card">
+          <div class="card-label">How are you feeling?</div>
+
+          <div class="mood-grid" id="moodGrid">
+            <!-- moods injected by app.js -->
+             </div>
+
+             <!-- Sub-emotion row — appears after mood selection -->
+          <div class="sub-mood-row" id="subMoodRow"></div>
+          
+        </div>
+
+        <!-- Journal input -->
+        <div class="journal-input-wrap">
+          <textarea
+            id="journalInput"
+            class="journal-input"
+            placeholder="Write freely. No rules, no judgment..."
+          ></textarea>
+          <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()" title="Speak your thoughts">
+            🎙️
+          </button>
+        </div>
+        <div class="input-hint">
+          Tip: Ctrl + Enter to reflect
+          <span class="voice-hint" id="voiceHint"></span>
+        </div>
+        <div class="voice-status" id="voiceStatus"></div>       
+
+          <!-- Prompt Library -->
+          <div class="prompt-library">
+            <div class="prompt-library-header">
+             <span class="prompt-library-label">✦ Feeling stuck? Try one of these...</span>
+             <button class="prompt-shuffle-btn" onclick="shufflePrompts()">↻ Shuffle</button>
+            </div>
+            <div class="prompt-library-chips" id="promptLibraryChips">
+              <!-- rendered by app.js -->
+            </div>
+          </div>
+
+          <button class="btn-reflect" id="reflectBtn" onclick="reflect()">
+            🌿 Reflect with AI
+          </button>
+         
+
+        <!-- Loading state (hidden until AI is thinking) -->
+        <div class="loading-row" id="loadingRow">
+          <div class="leaf-loader"></div>
+          <span class="loading-text">Reading your words gently...</span>
+        </div>
+
+        <!-- Error message (hidden unless something goes wrong) -->
+        <div class="error-row" id="errorRow">
+          ⚠️ <span id="errorMsg"></span>
+        </div>
+
+        <!-- Crisis support card (hidden unless triggered) -->
+<div class="crisis-card" id="crisisCard">
+  <div class="crisis-icon">🌿</div>
+  <div class="crisis-content">
+    <div class="crisis-title">Hey, we see you.</div>
+    <div class="crisis-msg">
+      What you're feeling right now is real, and you don't have to carry it alone.
+      Talking to someone who understands can make a real difference.
+    </div>
+    <div class="crisis-helplines">
+      <div class="crisis-helpline-label">📞 You can reach out right now:</div>
+      <a class="crisis-helpline-btn" href="tel:9152987821">
+        iCall — 9152987821
+      </a>
+      <a class="crisis-helpline-btn" href="tel:14416">
+        Vandrevala Foundation — 1860-2662-345
+      </a>
+      <a class="crisis-helpline-search" href="https://www.google.com/search?q=mental+health+helpline+near+me" target="_blank">
+        🔍 Find a helpline near you →
+      </a>
+    </div>
+    <button class="crisis-dismiss" onclick="dismissCrisis()">
+      I'm okay, continue to my reflection →
+    </button>
+  </div>
+</div>
+
+        <!-- AI Reflection output (hidden until AI responds) -->
+        <div class="card reflection-card" id="reflectionCard">
+
+          <div class="r-label">🌿 I hear you</div>
+          <div class="ack-text" id="ackText"></div>
+
+          <div class="r-label">✍️ Reflect on these</div>
+          <div class="prompts-list" id="promptsList"></div>
+
+          <div class="r-label">🌼 Before you close</div>
+          <div class="closure-box" id="closureText"></div>
+
+          <button class="btn-reset" onclick="resetJournal()">
+            Write another entry →
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- ─── VIEW 2: PAST ENTRIES ────────────── -->
+      <div class="view" id="view-entries">
+  <div class="view-header">
+    <h2 class="view-title">Your Past Entries</h2>
+    <p class="view-sub">Every entry is a step toward clarity.</p>
+  </div>
+
+  <!-- Search bar -->
+  <div class="search-wrap">
+    <div class="search-input-row">
+      <span class="search-icon">🔍</span>
+      <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="Search entries... or try 'that time I felt anxious'"
+        oninput="handleSearch()"
+      />
+      <button class="search-clear" id="searchClear" onclick="clearSearch()" style="display:none;">✕</button>
+    </div>
+    <div class="search-status" id="searchStatus"></div>
+  </div>
+
+  <div class="entries-list" id="entriesList">
+          <!-- rendered by app.js -->
+        </div>
+      </div>
+
+      <!-- ─── VIEW 3: INSIGHTS ────────────────── -->
+<div class="view" id="view-insights">
+  <div class="view-header insights-view-header">
+    <div>
+      <h2 class="view-title">Your Patterns</h2>
+      <p class="view-sub">Understanding yourself, one entry at a time.</p>
+    </div>
+    <div class="ins-month-pill-wrap">
+      <select class="ins-month-pill" id="insMonthSelect">
+        <!-- populated by renderInsights() -->
+      </select>
+    </div>
+  </div>
+  <div id="insightsContent">
+    <!-- rendered by app.js -->
+  </div>
+</div>
+
+      <!-- ─── VIEW 4: MY CLARITY ────────────── -->
+<div class="view" id="view-clarity">
+  <div class="view-header">
+    <h2 class="view-title">✦ My Clarity</h2>
+    <p class="view-sub">Your journal, reflected back — honestly.</p>
+  </div>
+
+
+<!-- Info strip -->
+  <div class="clarity-info">
+    Analyzing your last 7 days of entries. The more you journal, the deeper this gets.
+  </div>
+
+  <!-- Generate button -->
+  <button class="btn-clarity" id="clarityBtn" onclick="generateClarity()">
+    ✦ Generate My Clarity Report
+  </button>
+
+  <!-- Loading -->
+  <div class="loading-row" id="clarityLoading">
+    <div class="leaf-loader"></div>
+    <span class="loading-text">Reading your thoughts carefully...</span>
+  </div>
+
+  <!-- Error -->
+  <div class="error-row" id="clarityError">
+    ⚠️ <span id="clarityErrorMsg"></span>
+  </div>
+
+  <!-- Output -->
+  <div class="clarity-report" id="clarityReport">
+
+    <div class="clarity-section">
+      <div class="clarity-section-label">🌿 What I noticed</div>
+      <div class="clarity-section-body" id="clarityNoticed"></div>
+    </div>
+
+    <div class="clarity-section">
+      <div class="clarity-section-label">✦ What keeps coming back</div>
+      <div class="clarity-section-body" id="clarityPatterns"></div>
+    </div>
+
+    <div class="clarity-section">
+      <div class="clarity-section-label">💡 What you might be missing</div>
+      <div class="clarity-section-body" id="clarityMissing"></div>
+    </div>
+
+    <div class="clarity-section">
+      <div class="clarity-section-label">🌱 What to focus on</div>
+      <div class="clarity-section-body" id="clarityFocus"></div>
+    </div>
+
+    <div class="clarity-closing" id="clarityClosing"></div>
+
+  </div>
+</div>
+
+
+<!-- ─── VIEW 5: GRATITUDE ────────────────── -->
+<div class="view" id="view-gratitude">
+  <div class="view-header">
+    <h2 class="view-title">🌻 Gratitude</h2>
+    <p class="view-sub">Three good things. Every day. It works.</p>
+  </div>
+
+  <!-- Daily prompt card -->
+  <div class="card gratitude-card" id="gratitudeInputCard">
+    <div class="card-label">What are 3 good things from today?</div>
+    <p class="gratitude-hint">They don't have to be big. A good cup of chai counts. ☕</p>
+
+    <div class="gratitude-inputs" id="gratitudeInputs">
+      <div class="gratitude-input-wrap">
+        <span class="gratitude-num">1</span>
+        <textarea
+          id="grat1"
+          class="gratitude-input"
+          placeholder="Something good that happened today..."
+          oninput="autoResizeGrat(this)"
+        ></textarea>
+      </div>
+      <div class="gratitude-input-wrap" id="grat2wrap">
+        <span class="gratitude-num">2</span>
+        <textarea
+          id="grat2"
+          class="gratitude-input"
+          placeholder="Someone or something you appreciated..."
+          oninput="autoResizeGrat(this)"
+        ></textarea>
+      </div>
+      <div class="gratitude-input-wrap" id="grat3wrap">
+        <span class="gratitude-num">3</span>
+        <textarea
+          id="grat3"
+          class="gratitude-input"
+          placeholder="A small moment that made you smile..."
+          oninput="autoResizeGrat(this)"
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- Flexibility note -->
+<p class="gratitude-flex-note">
+  🌿 Write as many as feel right today — even one is enough.
+</p>
+
+    <div class="error-row" id="gratErrorRow">
+      ⚠️ <span id="gratErrorMsg"></span>
+    </div>
+
+    <button class="btn-reflect" id="gratBtn" onclick="submitGratitude()">
+      🌻 Save & Reflect
+    </button>
+
+    <div class="loading-row" id="gratLoading">
+      <div class="leaf-loader"></div>
+      <span class="loading-text">Finding the warmth in your words...</span>
+    </div>
+  </div>
+
+  <!-- AI reflection on gratitude -->
+  <div class="card gratitude-reflection" id="gratReflection">
+    <div class="r-label">🌼 CalmCanvas noticed</div>
+    <div class="ack-text" id="gratAckText"></div>
+    <div class="closure-box" id="gratClosureText"></div>
+    <button class="btn-reset" onclick="resetGratitude()">Add tomorrow's gratitude →</button>
+  </div>
+
+  <!-- Past gratitude entries -->
+  <div class="gratitude-history" id="gratitudeHistory">
+    <!-- rendered by JS -->
+  </div>
+</div>
+
+<!-- ─── VIEW: INNER PORTRAIT ─────────────────── -->
+<div class="view" id="view-portrait">
+
+  <div class="view-header">
+    <h2 class="view-title">🪞 Inner Portrait</h2>
+    <p class="view-sub">A living mirror of your inner world.</p>
+  </div>
+
+  <!-- 1. Locked — Studio not yet launched -->
+  <div id="portraitLocked" style="display:none;">
+    <div class="portrait-state-card">
+      <div class="portrait-state-icon">🪞</div>
+      <div class="portrait-state-title">Your Inner Portrait awaits</div>
+      <div class="portrait-state-desc">
+        CalmCanvas quietly builds a symbolic portrait of your inner world —
+        your emotional strengths, values, patterns, and the season you are
+        living through. It evolves as you grow.<br/><br/>
+        <em>Available with CalmCanvas Studio.</em>
+      </div>
+      <button class="portrait-unlock-btn" onclick="showUpgradeModal('portrait')" style="margin-top:1rem;">
+        Unlock with Studio →
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. Not enough entries -->
+  <div id="portraitEmpty" style="display:none;">
+    <div class="portrait-state-card">
+      <div class="portrait-state-icon">🌱</div>
+      <div class="portrait-state-title">Not enough entries yet</div>
+      <div class="portrait-state-desc" id="portraitProgressText">
+        Write 10 entries to unlock your first Inner Portrait.
+      </div>
+      <div class="portrait-progress-track">
+        <div class="portrait-progress-fill" id="portraitProgressBar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Loading -->
+  <div class="loading-row" id="portraitLoading" style="display:none;">
+    <div class="leaf-loader"></div>
+    <span class="loading-text">Looking inward... 🪞</span>
+  </div>
+
+  <!-- 4. Error -->
+  <div id="portraitError" class="error-row" style="display:none;">
+    ⚠️ <span id="portraitErrorMsg">Something went wrong. Please try again.</span>
+  </div>
+
+  <!-- 5. Portrait card — all sections -->
+  <div id="portraitCard" style="display:none;">
+
+    <!-- Portrait header -->
+    <div class="portrait-header-card">
+      <div class="portrait-title-text" id="portraitTitle"></div>
+      <div class="portrait-season-text" id="portraitSeason"></div>
+    </div>
+
+    <!-- Emotional essence -->
+    <div class="portrait-section-card">
+      <div class="portrait-section-label">✦ Emotional Essence</div>
+      <div class="portrait-body-text" id="portraitEssence"></div>
+    </div>
+
+    <!-- Strengths -->
+    <div class="portrait-section-card portrait-card-strength">
+      <div class="portrait-section-label">🌿 Emotional Strengths</div>
+      <div id="portraitStrengths"></div>
+    </div>
+
+    <!-- Growth edges -->
+    <div class="portrait-section-card portrait-card-growth">
+      <div class="portrait-section-label">🌱 Growth Edges</div>
+      <div id="portraitGrowthEdges"></div>
+    </div>
+
+    <!-- Values -->
+    <div class="portrait-section-card portrait-card-value">
+      <div class="portrait-section-label">🪷 What You Seem to Value</div>
+      <div id="portraitValues"></div>
+    </div>
+
+    <!-- Recurring themes -->
+    <div class="portrait-section-card">
+      <div class="portrait-section-label">🌀 Recurring Themes</div>
+      <div id="portraitThemes"></div>
+    </div>
+
+    <!-- Protective patterns -->
+    <div class="portrait-section-card portrait-card-pattern">
+      <div class="portrait-section-label">🛡 Protective Patterns</div>
+      <div id="portraitPatterns"></div>
+    </div>
+
+    <!-- What is changing -->
+    <div class="portrait-section-card portrait-card-changing">
+      <div class="portrait-section-label">🌤 What Seems to Be Shifting</div>
+      <div class="portrait-body-text" id="portraitChanging"></div>
+    </div>
+
+    <!-- Gentle reflection — the mirror -->
+    <div class="portrait-gentle-card">
+      <div class="portrait-section-label">🌿 A Gentle Reflection</div>
+      <div class="portrait-gentle-text" id="portraitReflection"></div>
+    </div>
+
+    <!-- ── Inner Landscape card ── -->
+    <div class="portrait-landscape-card">
+      <div class="portrait-landscape-title">Your Inner Landscape</div>
+
+      <div class="portrait-section-label" style="margin-top:0.75rem;">The Scene</div>
+      <div class="portrait-body-text" id="landscapeDescription"></div>
+
+      <div class="portrait-section-label">Central Figure</div>
+      <div class="portrait-body-text" id="landscapeFigure"></div>
+
+      <div class="portrait-section-label">Light & Atmosphere</div>
+      <div class="portrait-body-text" id="landscapeLighting"></div>
+
+      <!-- Visual symbols -->
+      <div class="portrait-section-label">Visual Symbols</div>
+      <div id="visualSymbols" class="visual-symbols-list"></div>
+
+      <!-- Color palette -->
+      <div class="portrait-section-label">Colour Palette</div>
+      <div id="colorPalette" class="color-palette-row"></div>
+
+      <!-- Future image -->
+      <div class="portrait-future-image">
+        <div class="portrait-future-label">Visual portrait generation</div>
+        <div class="portrait-future-text">
+          A symbolic illustrated portrait will be generated here in a future update.
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Evolution card ── -->
+    <div class="portrait-evolution-card" id="portraitEvolutionCard" style="display:none;">
+      <div class="portrait-evolution-title">🌱 Your Portrait Has Evolved</div>
+      <div class="portrait-body-text" id="evoSummary" style="margin-bottom:1rem;"></div>
+      <div class="portrait-evo-grid">
+        <div class="portrait-evo-item">
+          <div class="portrait-evo-label">What softened</div>
+          <div class="portrait-evo-text" id="evoSoftened"></div>
+        </div>
+        <div class="portrait-evo-item">
+          <div class="portrait-evo-label">What strengthened</div>
+          <div class="portrait-evo-text" id="evoStrengthened"></div>
+        </div>
+        <div class="portrait-evo-item portrait-evo-full">
+          <div class="portrait-evo-label">What still repeats</div>
+          <div class="portrait-evo-text" id="evoRepeats"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="portrait-footer-row">
+      <div class="portrait-generated-date" id="portraitGeneratedDate"></div>
+      <button class="btn-reset" onclick="generateInnerPortrait()">
+        ↻ Evolve my portrait
+      </button>
+    </div>
+
+  </div>
+  <!-- /portraitCard -->
+
+</div>
+
+<!-- ─── VIEW: BRAINSTORM ─────────────────────── -->
+<div class="view" id="view-brainstorm">
+  <div class="view-header">
+    <h2 class="view-title">🌊 Brainstorm</h2>
+    <p class="view-sub">Dump everything. Find clarity.</p>
+  </div>
+
+  <!-- Locked for free users -->
+  <div class="brainstorm-locked" id="brainstormLocked">
+    <div class="empty-icon">🌊</div>
+    <div class="portrait-lock-title">Ultimate Brainstorming</div>
+    <div class="portrait-lock-desc">
+      For the overthinkers. Dump every thought, fear, and possibility —
+      and have a calm, patient companion help you untangle it all.
+      No judgment. No rush. Just clarity.
+    </div>
+    <button class="portrait-unlock-btn" onclick="showUpgradeModal('brainstorm')">
+      Unlock with Plus →
+    </button>
+  </div>
+
+  <!-- Active brainstorm session -->
+  <div class="brainstorm-session" id="brainstormSession" style="display:none;">
+
+    <!-- Session toolbar -->
+    <div class="brainstorm-toolbar">
+      <button class="bs-past-btn" onclick="openSessionHistory()">
+        ◷ Past sessions
+      </button>
+    </div>
+
+    <!-- Conversation area -->
+    <div class="brainstorm-messages" id="brainstormMessages">
+      <!-- Messages rendered by JS -->
+    </div>
+
+    <!-- Input area -->
+    <div class="brainstorm-input-area">
+      <textarea
+        id="brainstormInput"
+        class="brainstorm-input"
+        placeholder="Write anything — thoughts, fears, confusion, possibilities... just let it all out."
+        rows="3"
+        oninput="this.style.height='auto'; this.style.height=this.scrollHeight+'px'"
+      ></textarea>
+      <div class="brainstorm-input-row">
+        <button class="brainstorm-clear-btn" onclick="clearBrainstorm()" title="Start fresh">
+          ↺ New session
+        </button>
+        <button class="brainstorm-send-btn" id="brainstormSendBtn" onclick="sendBrainstormMessage()">
+          Send →
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- ─── BRAINSTORM HISTORY DRAWER ───────────────
+     Place this at the bottom of <body>, outside
+     the view container                           -->
+
+<div id="brainstormHistoryDrawer" class="bs-drawer">
+  <!-- Backdrop -->
+  <div class="bs-backdrop" onclick="closeSessionHistory()"></div>
+
+  <!-- Panel -->
+  <div class="bs-panel">
+
+    <div class="bs-panel-header">
+      <span class="bs-panel-title">past sessions</span>
+      <button class="bs-panel-close" onclick="closeSessionHistory()">✕</button>
+    </div>
+
+    <div id="brainstormSessionList" class="bs-session-list">
+      <!-- populated by JS -->
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ─── BRAINSTORM TOAST (auto-created by JS, pre-placed here) ─── -->
+<div id="brainstormToast" class="brainstorm-toast"></div>
+
+<!-- ─── VIEW: TREASURES ──────────────────────── -->
+<div class="view" id="view-treasures">
+
+  <!-- Locked state -->
+  <div id="treasuresLocked" style="display:none;">
+    <div class="portrait-state-card">
+      <div class="portrait-state-icon">💎</div>
+      <div class="portrait-state-title">Treasures</div>
+      <div class="portrait-state-desc">
+        Create beautiful scrapbook pages for the memories your heart wants to keep.
+        Add photos, write memories, tag moments, and export as a PDF keepsake.<br/><br/>
+        <em>Available with CalmCanvas Studio.</em>
+      </div>
+      <button class="portrait-unlock-btn" onclick="showUpgradeModal('treasures')" style="margin-top:1rem;">
+        Unlock with Studio →
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div id="treasuresLoading" style="display:none;">
+    <div class="loading-row visible" style="justify-content:center;padding:3rem;">
+      <div class="leaf-loader"></div>
+      <span class="loading-text">Loading your memories… 🌿</span>
+    </div>
+  </div>
+
+  <!-- Empty state -->
+  <div id="treasuresEmpty" style="display:none;">
+    <div class="view-header">
+      <h2 class="view-title">💎 Treasures</h2>
+      <p class="view-sub">Save the moments your heart wants to keep.</p>
+    </div>
+    <div class="treasures-empty-state">
+      <div class="empty-icon">🌿</div>
+      <p>No treasures yet.</p>
+      <p style="font-size:13px;opacity:.5;margin-top:6px;">
+        Create your first memory page with a photo and a few words.
+      </p>
+      <button class="treasure-create-btn" onclick="openTreasureEditor()">
+        + Create Treasure
+      </button>
+    </div>
+  </div>
+
+  <!-- Gallery -->
+  <div id="treasuresGallery" style="display:none;">
+    <div class="treasures-gallery-header">
+      <div>
+        <h2 class="view-title">💎 Treasures</h2>
+        <p class="view-sub">Save the moments your heart wants to keep.</p>
+      </div>
+      <button class="treasure-create-btn" onclick="openTreasureEditor()">
+        + Create
+      </button>
+    </div>
+    <div class="treasures-grid" id="treasuresGrid"></div>
+  </div>
+
+</div>
+
+<!-- ═══ TREASURE EDITOR OVERLAY ═══ -->
+<div class="treasure-editor-overlay" id="treasureEditorOverlay">
+
+  <!-- Controls bar -->
+  <div class="treasure-editor-controls">
+    <button class="treasure-ctrl-btn" onclick="closeTreasureEditor()">✕ Close</button>
+    <div class="treasure-editor-label">New Memory Page</div>
+    <button class="treasure-ctrl-btn treasure-ctrl-save"
+      id="treasureSaveBtn" onclick="saveTreasure()">
+      💾 Save Memory
+    </button>
+  </div>
+
+  <!-- The scrapbook page -->
+  <div class="treasure-page-scroll">
+    <div class="treasure-page watercolor-default">
+
+      <!-- Cream paper area -->
+      <div class="treasure-paper-area">
+
+        <!-- Title -->
+        <input
+          type="text"
+          id="treasureTitleInput"
+          class="treasure-title-input"
+          placeholder="What will you call this memory?"
+          maxlength="80"
+        />
+
+        <!-- Date -->
+        <input
+          type="date"
+          id="treasureDateInput"
+          class="treasure-date-input"
+        />
+
+        <!-- Photo area -->
+        <div class="treasure-photo-grid" id="treasurePhotoGrid">
+          <!-- rendered by JS -->
+        </div>
+
+        <!-- Hidden file input -->
+        <input
+          type="file"
+          id="treasurePhotoInput"
+          accept="image/*"
+          style="display:none;"
+          onchange="handleTreasurePhotoUpload(this)"
+        />
+
+        <!-- Memory text -->
+        <textarea
+          id="treasureMemoryText"
+          class="treasure-memory-textarea"
+          placeholder="What do you want to remember about this moment?"
+          rows="6"
+        ></textarea>
+
+        <!-- Tags -->
+        <div class="treasure-tags-area">
+          <div class="treasure-tags-display" id="treasureTagsDisplay"></div>
+          <input
+            type="text"
+            id="treasureTagsInput"
+            class="treasure-tags-input"
+            placeholder="Add a tag and press Enter…"
+            maxlength="30"
+            onkeydown="if(event.key==='Enter'||event.key===','){event.preventDefault();addTreasureTag();}"
+          />
+        </div>
+
+      </div>
+      <!-- /paper area -->
+
+    </div>
+    <!-- /treasure-page -->
+  </div>
+
+</div>
+
+<!-- ═══ TREASURE DETAIL OVERLAY ═══ -->
+<div class="treasure-detail-overlay" id="treasureDetailOverlay">
+
+  <!-- Controls -->
+  <div class="treasure-editor-controls">
+    <button class="treasure-ctrl-btn" onclick="closeTreasureDetail()">✕ Close</button>
+    <div class="treasure-editor-label">Memory Page</div>
+    <div style="display:flex;gap:8px;">
+      <button class="treasure-ctrl-btn" id="treasureDetailExportBtn">
+        ↓ Export PDF
+      </button>
+      <button class="treasure-ctrl-btn treasure-ctrl-delete" id="treasureDetailDeleteBtn">
+        🗑️
+      </button>
+    </div>
+  </div>
+
+  <div class="treasure-page-scroll">
+    <div class="treasure-page watercolor-default">
+      <div class="treasure-paper-area" id="treasureDetailPage">
+        <!-- rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══ HIDDEN EXPORT AREA (for PDF) ═══ -->
+<div id="treasureExportArea" style="
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  width: 794px;
+  background: #f4f0e8;
+  padding: 48px;
+  font-family: 'DM Sans', sans-serif;
+">
+  <div id="treasureExportContent"></div>
+  <div style="
+    margin-top: 32px;
+    text-align: center;
+    font-size: 11px;
+    color: #9a9070;
+    letter-spacing: 0.06em;
+    border-top: 1px solid rgba(0,0,0,0.08);
+    padding-top: 12px;
+  ">CalmCanvas · Treasures</div>
+</div>
+
+    </main>
+
+  </div>
+
+  <!-- Entry detail modal (popup) -->
+  <div class="modal-overlay" id="entryModal">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <button class="modal-delete-btn" id="modalDeleteBtn">🗑️ Delete Entry</button>
+      <div class="modal-date" id="modalDate"></div>
+      <div class="modal-mood-label" id="modalMood"></div>
+      <div class="modal-entry-text" id="modalText"></div>
+      <div id="modalReflection"></div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast"></div>
+
+  <!-- Logout confirmation modal -->
+<div class="logout-modal-overlay" id="logoutModal">
+  <div class="logout-modal-box">
+    <div class="logout-modal-icon">🚪</div>
+    <div class="logout-modal-title">Logging out?</div>
+    <div class="logout-modal-sub">Your entries are safely saved. See you soon. 🌿</div>
+    <div class="logout-modal-btns">
+      <button class="logout-cancel-btn" onclick="closeLogoutModal()">Stay</button>
+      <button class="logout-confirm-btn" onclick="confirmLogout()">Yes, log out</button>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Add floating button -->
+<button class="quick-add-fab" id="quickAddFab" onclick="openQuickAdd()" title="Quick capture">
+  ✏️
+</button>
+
+<!-- Quick Add modal -->
+<div class="quick-add-overlay" id="quickAddModal" onclick="closeQuickAdd()">
+  <div class="quick-add-box" onclick="event.stopPropagation()">
+
+    <div class="quick-add-header">
+      <div class="quick-add-title">Quick Capture</div>
+      <button class="quick-add-close" onclick="closeQuickAdd()">✕</button>
+    </div>
+
+    <div class="quick-add-sub">One feeling. One sentence. That's enough. 🌿</div>
+
+    <!-- Mood chips (compact) -->
+    <div class="quick-mood-grid" id="quickMoodGrid">
+      <!-- rendered by JS -->
+    </div>
+
+    <!-- One line input -->
+    <textarea
+      id="quickInput"
+      class="quick-input"
+      placeholder="What's on your mind right now..."
+      rows="2"
+      maxlength="280"
+    ></textarea>
+    <div class="quick-char-count" id="quickCharCount">0 / 280</div>
+
+    <div class="error-row" id="quickError">
+      ⚠️ <span id="quickErrorMsg"></span>
+    </div>
+
+    <button class="quick-save-btn" id="quickSaveBtn" onclick="saveQuickEntry()">
+      ✦ Save this moment
+    </button>
+
+  </div>
+</div>
+
+<!-- Gratitude Detail Modal -->
+<div class="modal-overlay" id="gratDetailModal">
+  <div class="modal-box grat-detail-box">
+
+    <button class="modal-close" onclick="closeGratitudeDetail()">✕</button>
+
+    <div class="grat-detail-date" id="gratDetailDate"></div>
+
+    <!-- User's 3 gratitude items -->
+    <div class="grat-detail-items" id="gratDetailItems"></div>
+
+    <!-- Full AI acknowledgment -->
+    <div id="gratDetailAckSection">
+      <div class="grat-detail-label">🌼 CalmCanvas noticed</div>
+      <div class="grat-detail-ack" id="gratDetailAck"></div>
+    </div>
+
+    <!-- Closing line -->
+    <div class="grat-detail-closure" id="gratDetailClosure"></div>
+
+  </div>
+</div>
+
+<!-- ═══ FULL SCREEN PROFILE PAGE ═══ -->
+<div class="profile-page-overlay" id="profilePageOverlay">
+
+  <!-- Background -->
+  <div class="profile-page-bg" id="profilePageBg"></div>
+
+  <!-- Floating particles -->
+  <div class="profile-particles" id="profileParticles"></div>
+
+  <!-- Scrollable content -->
+  <div class="profile-page-scroll">
+
+    <!-- Top bar -->
+    <div class="profile-page-topbar">
+      <button class="profile-page-close" onclick="closeProfilePage()">‹ Back</button>
+      <div class="profile-page-brand">🌿 Your Space</div>
+    </div>
+
+    <!-- Hero card -->
+    <div class="profile-hero-card">
+      <div class="profile-hero-avatar-wrap">
+        <div class="profile-hero-avatar" id="profilePageAvatar">
+          <img id="profilePageAvatarImg" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:50%;"/>
+          <span id="profilePageAvatarInitial">?</span>
+        </div>
+        <label class="profile-avatar-edit-btn" for="profileAvatarInput" title="Change photo">✏️</label>
+        <input type="file" id="profileAvatarInput" accept="image/*" style="display:none" onchange="handleAvatarUpload(this)"/>
+      </div>
+      <div class="profile-hero-name" id="profilePageName">—</div>
+      <div class="profile-hero-email" id="profilePageEmail">—</div>
+
+      <!-- Stats row -->
+      <div class="profile-stats-row">
+        <div class="profile-stat">
+          <div class="profile-stat-num" id="profileStatEntries">0</div>
+          <div class="profile-stat-label">Journals</div>
+        </div>
+        <div class="profile-stat-divider"></div>
+        <div class="profile-stat">
+          <div class="profile-stat-num" id="profileStatStreak">0🔥</div>
+          <div class="profile-stat-label">Day Streak</div>
+        </div>
+        <div class="profile-stat-divider"></div>
+        <div class="profile-stat">
+          <div class="profile-stat-num" id="profileStatGratitude">0</div>
+          <div class="profile-stat-label">Gratitude</div>
+        </div>
+      </div>
+
+      <!-- Plan badge -->
+      <div class="profile-plan-badge" onclick="showUpgradeModal('profile')" id="profilePlanBadge">
+        <span class="profile-plan-icon">✦</span>
+        <span class="profile-plan-name" id="profilePagePlanName">CalmCanvas Free</span>
+        <span class="profile-plan-cta">Upgrade →</span>
+      </div>
+    </div>
+
+    <!-- Account section -->
+    <div class="profile-section-card">
+      <div class="profile-section-title">Account</div>
+      <div class="profile-section-item" onclick="openProfileSection('account')">
+        <span class="psi-icon">👤</span>
+        <div class="psi-text">
+          <div class="psi-title">Account Settings</div>
+          <div class="psi-sub">Name, email, password</div>
+        </div>
+        <span class="psi-arrow">›</span>
+      </div>
+      <div class="profile-section-item" onclick="openProfileSection('email-prefs')">
+        <span class="psi-icon">📧</span>
+        <div class="psi-text">
+          <div class="psi-title">Email Preferences</div>
+          <div class="psi-sub">Updates and newsletters</div>
+        </div>
+        <span class="psi-arrow">›</span>
+      </div>
+    </div>
+
+    <!-- AI Companion section -->
+    <div class="profile-section-card">
+      <div class="profile-section-title">AI Companion</div>
+      <div class="profile-section-item" onclick="openProfileSection('language')">
+        <span class="psi-icon">🌐</span>
+        <div class="psi-text">
+          <div class="psi-title">Language & AI Response</div>
+          <div class="psi-sub" id="profileLangLabel">Auto-detect</div>
+        </div>
+        <span class="psi-arrow">›</span>
+      </div>
+    </div>
+
+    <!-- Wellness section -->
+    <div class="profile-section-card">
+      <div class="profile-section-title">Wellness</div>
+      <div class="profile-section-item" onclick="openAffirmationsSettings()">
+        <span class="psi-icon">✨</span>
+        <div class="psi-text">
+          <div class="psi-title">Daily Affirmations</div>
+          <div class="psi-sub" id="profileAffirmLabel">Set up daily affirmation</div>
+        </div>
+        <span class="psi-arrow">›</span>
+      </div>
+      <div class="profile-section-item" onclick="openProfileSection('helpline')">
+        <span class="psi-icon">📞</span>
+        <div class="psi-text">
+          <div class="psi-title">Mental Health Helplines</div>
+          <div class="psi-sub">iCall · Vandrevala · WhatsApp</div>
+        </div>
+        <span class="psi-arrow">›</span>
+      </div>
+    </div>
+
+    <!-- Studio section -->
+    <div class="profile-section-card">
+      <div class="profile-section-title">Studio</div>
+      <div class="profile-section-item" onclick="navigate('treasures'); closeProfilePage();">
+        <span class="psi-icon">💎</span>
+        <div class="psi-text">
+          <div class="psi-title">Treasures</div>
+          <div class="psi-sub">Memory scrapbook pages</div>
+        </div>
+        <span class="psi-arrow">›</span>
+      </div>
+      <div class="profile-section-item" onclick="navigate('portrait'); closeProfilePage();">
+        <span class="psi-icon">🪞</span>
+        <div class="psi-text">
+          <div class="psi-title">Inner Portrait</div>
+          <div class="psi-sub">Your emotional mirror</div>
+        </div>
+        <span class="psi-arrow">›</span>
+      </div>
+
+      <!-- Quick Add Widget toggle -->
+      <div class="profile-section-item profile-quickadd-row">
+        <span class="psi-icon">✏️</span>
+        <div class="psi-text">
+          <div class="psi-title">Quick Add Widget</div>
+          <div class="psi-sub">Add to homescreen to capture one thought instantly — without opening the app</div>
+        </div>
+        <label class="psi-toggle">
+          <input type="checkbox" id="quickAddWidgetToggle" onchange="toggleQuickAddWidget(this.checked)"/>
+          <span class="psi-toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Community section -->
+<div class="profile-section-card">
+  <div class="profile-section-title">Community</div>
+  <div class="profile-section-item" onclick="openProfileSection('invite')">
+    <span class="psi-icon">🎁</span>
+    <div class="psi-text">
+      <div class="psi-title">Invite Friends</div>
+      <div class="psi-sub">Get 20% off on any plan</div>
+    </div>
+    <span class="psi-arrow">›</span>
+  </div>
+</div>
+
+<!-- Devices section -->
+<div class="profile-section-card">
+  <div class="profile-section-title">Devices</div>
+  <div class="profile-section-item" onclick="openProfileSection('desktop-login')">
+    <span class="psi-icon">💻</span>
+    <div class="psi-text">
+      <div class="psi-title">Login to Desktop</div>
+      <div class="psi-sub">Scan QR to open CalmCanvas on desktop</div>
+    </div>
+    <span class="psi-arrow">›</span>
+  </div>
+</div>
+
+    <!-- Support & Privacy -->
+    <div class="profile-section-card">
+      <div class="profile-section-title">Support & Privacy</div>
+      <div class="profile-section-item" onclick="openProfileSection('feedback')">
+  <span class="psi-icon">💬</span>
+  <div class="psi-text">
+    <div class="psi-title">Help & Feedback</div>
+    <div class="psi-sub">Suggestions, bugs, ideas</div>
+  </div>
+  <span class="psi-arrow">›</span>
+</div>
+<div class="profile-section-item" onclick="openProfileSection('rate')">
+  <span class="psi-icon">⭐</span>
+  <div class="psi-text">
+    <div class="psi-title">Rate CalmCanvas</div>
+    <div class="psi-sub">Your feedback helps us grow 🌿</div>
+  </div>
+  <span class="psi-arrow">›</span>
+</div>
+      <div class="profile-section-item" onclick="openProfileSection('privacy')">
+        <span class="psi-icon">🔒</span>
+        <div class="psi-text">
+          <div class="psi-title">Privacy Center</div>
+          <div class="psi-sub">Policy, transparency, app version</div>
+        </div>
+        <span class="psi-arrow">›</span>
+      </div>
+    </div>
+
+    <!-- Logout -->
+    <button class="profile-logout-btn" onclick="logout()">🚪 Log Out</button>
+
+    <!-- Footer -->
+    <div class="profile-made-with">
+      ❤️ Made with care in India
+    </div>
+
+    <div class="profile-version-tag">CalmCanvas · by Kalam & Canvas · v1.0</div>
+
+  </div>
+  <!-- /profile-page-scroll -->
+
+</div>
+<!-- /profile-page-overlay -->
+
+<!-- ═══ PROFILE SUB-SHEETS (keep all existing ones, unchanged) ═══ -->
+
+<!-- Account Settings -->
+<div class="profile-subsheet" id="subsheet-account">
+    <div class="profile-particles subsheet-particles"></div>
+  <div class="subsheet-header">
+    <button class="subsheet-back" onclick="closeSubsheet('account')">‹ Back</button>
+    <div class="subsheet-title">Account Settings</div>
+  </div>
+  <div class="subsheet-content">
+    <div class="subsheet-field-group">
+      <label class="subsheet-label">Profile Photo</label>
+      <div class="avatar-upload-row">
+        <div class="avatar-upload-preview" id="avatarPreview">
+          <img id="avatarPreviewImg" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:50%;"/>
+          <span id="avatarPreviewInitial">?</span>
+        </div>
+        <div class="avatar-upload-actions">
+          <label class="avatar-upload-btn" for="avatarFileInput">📷 Choose Photo</label>
+          <input type="file" id="avatarFileInput" accept="image/*" style="display:none" onchange="handleAvatarUpload(this)"/>
+          <div class="subsheet-field-note">JPG or PNG, max 2MB</div>
+        </div>
+      </div>
+      <div class="avatar-upload-progress" id="avatarProgress" style="display:none">Uploading... 🌿</div>
+    </div>
+    <div class="subsheet-field-group">
+      <label class="subsheet-label">Display Name</label>
+      <input type="text" class="subsheet-input" id="accountName" placeholder="Your name"/>
+    </div>
+    <div class="subsheet-field-group">
+      <label class="subsheet-label">Email Address</label>
+      <input type="email" class="subsheet-input" id="accountEmail" placeholder="your@email.com" readonly/>
+      <div class="subsheet-field-note">Email cannot be changed here.</div>
+    </div>
+    <div class="subsheet-field-group">
+      <label class="subsheet-label">Password</label>
+      <button class="subsheet-action-btn" onclick="sendPasswordReset()">Send password reset email →</button>
+    </div>
+    <button class="subsheet-save-btn" onclick="saveAccountSettings()">Save Changes</button>
+  </div>
+</div>
+
+<!-- Email Preferences -->
+<div class="profile-subsheet" id="subsheet-email-prefs">
+    <div class="profile-particles subsheet-particles"></div>
+  <div class="subsheet-header">
+    <button class="subsheet-back" onclick="closeSubsheet('email-prefs')">‹ Back</button>
+    <div class="subsheet-title">Email Preferences</div>
+  </div>
+  <div class="subsheet-content">
+    <div class="subsheet-field-group">
+      <label class="subsheet-label">Notification Email</label>
+      <input type="email" class="subsheet-input" id="prefEmail" placeholder="your@email.com"/>
+      <div class="subsheet-field-note">Weekly summaries and updates.</div>
+    </div>
+    <div class="subsheet-toggle-row">
+      <div class="subsheet-toggle-info">
+        <div class="subsheet-toggle-title">Weekly Summary</div>
+        <div class="subsheet-toggle-sub">AI-generated weekly reflection — coming soon</div>
+      </div>
+      <div class="subsheet-badge-soon">Soon</div>
+    </div>
+    <button class="subsheet-save-btn" onclick="saveEmailPrefs()">Save Preferences</button>
+  </div>
+</div>
+
+<!-- Language -->
+<div class="profile-subsheet" id="subsheet-language">
+    <div class="profile-particles subsheet-particles"></div>
+  <div class="subsheet-header">
+    <button class="subsheet-back" onclick="closeSubsheet('language')">‹ Back</button>
+    <div class="subsheet-title">Language & AI Response</div>
+  </div>
+  <div class="subsheet-content">
+    <div class="subsheet-info-box">🌿 CalmCanvas auto-detects your language. Override below.</div>
+    <div class="subsheet-field-group">
+      <label class="subsheet-label">AI Response Language</label>
+      <div class="subsheet-lang-options" id="langOptions">
+        <button class="lang-option selected" data-lang="auto" onclick="selectLanguage('auto', this)">🌐 Auto-detect <span class="lang-recommended">Recommended</span></button>
+        <button class="lang-option" data-lang="english" onclick="selectLanguage('english', this)">🇬🇧 English only</button>
+        <button class="lang-option" data-lang="hinglish" onclick="selectLanguage('hinglish', this)">🇮🇳 Hinglish (Hindi + English)</button>
+      </div>
+    </div>
+    <button class="subsheet-save-btn" onclick="saveLanguagePrefs()">Save</button>
+  </div>
+</div>
+
+<!-- Affirmations -->
+<div class="profile-subsheet" id="subsheet-affirmations">
+    <div class="profile-particles subsheet-particles"></div>
+  <div class="subsheet-header">
+    <button class="subsheet-back" onclick="closeSubsheet('affirmations')">‹ Back</button>
+    <div class="subsheet-title">Daily Affirmations</div>
+  </div>
+  <div class="subsheet-content">
+    <div class="subsheet-info-box">🌿 A single calm thought — delivered gently once a day.</div>
+    <div class="affirmation-preview-card">
+      <div class="affirmation-preview-label">Today's affirmation</div>
+      <div class="affirmation-preview-text" id="affirmationPreviewText"></div>
+    </div>
+    <div class="subsheet-toggle-row" style="margin-bottom:1rem;">
+      <div class="subsheet-toggle-info">
+        <div class="subsheet-toggle-title">Enable Affirmations</div>
+        <div class="subsheet-toggle-sub">Show daily affirmation on app open</div>
+      </div>
+      <label class="toggle-switch">
+        <input type="checkbox" id="affirmToggle" onchange="toggleAffirmations(this.checked)"/>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <div class="subsheet-field-group" id="affirmTimeRow" style="display:none;">
+      <label class="subsheet-label">Notification Time</label>
+      <input type="time" class="subsheet-input" id="affirmTime" value="08:00"/>
+      <button class="subsheet-save-btn" style="margin-top:12px;" onclick="scheduleAffirmationNotification(document.getElementById('affirmTime').value)">Set Reminder</button>
+    </div>
+  </div>
+</div>
+
+<!-- Helpline -->
+<div class="profile-subsheet" id="subsheet-helpline">
+    <div class="profile-particles subsheet-particles"></div>
+  <div class="subsheet-header">
+    <button class="subsheet-back" onclick="closeSubsheet('helpline')">‹ Back</button>
+    <div class="subsheet-title">Mental Health Helplines</div>
+  </div>
+  <div class="subsheet-content">
+    <div class="subsheet-info-box">🌿 You are not alone. Please reach out.</div>
+    <div class="helpline-card">
+      <div class="helpline-name">iCall</div>
+      <div class="helpline-desc">Psychological counselling by trained professionals</div>
+      <a class="helpline-call-btn" href="tel:9152987821">📞 9152987821</a>
+    </div>
+    <div class="helpline-card">
+      <div class="helpline-name">Vandrevala Foundation</div>
+      <div class="helpline-desc">24/7 mental health support</div>
+      <a class="helpline-call-btn" href="tel:18602662345">📞 1860-266-2345</a>
+    </div>
+    <div class="helpline-card">
+      <div class="helpline-name">iCall — WhatsApp</div>
+      <a class="helpline-call-btn" href="https://wa.me/919152987821" target="_blank">💬 Chat on WhatsApp</a>
+    </div>
+    <a class="subsheet-action-btn" href="https://www.google.com/search?q=mental+health+helpline+near+me" target="_blank">🔍 Find a helpline near you →</a>
+  </div>
+</div>
+
+<!-- Feedback -->
+<div class="profile-subsheet" id="subsheet-feedback">
+    <div class="profile-particles subsheet-particles"></div>
+  <div class="subsheet-header">
+    <button class="subsheet-back" onclick="closeSubsheet('feedback')">‹ Back</button>
+    <div class="subsheet-title">Help & Feedback</div>
+  </div>
+  <div class="subsheet-content">
+    <div class="subsheet-field-group">
+      <label class="subsheet-label">Type</label>
+      <select class="subsheet-input" id="feedbackType">
+        <option value="suggestion">💡 Suggestion</option>
+        <option value="bug">🐛 Bug Report</option>
+        <option value="help">❓ Need Help</option>
+        <option value="other">💬 Other</option>
+      </select>
+    </div>
+    <div class="subsheet-field-group">
+      <label class="subsheet-label">Your Message</label>
+      <textarea class="subsheet-input subsheet-textarea" id="feedbackText" placeholder="Tell us what's on your mind..." rows="5"></textarea>
+    </div>
+    <button class="subsheet-save-btn" onclick="submitFeedback()">Send Feedback</button>
+  </div>
+</div>
+
+<!-- Privacy Center -->
+<div class="profile-subsheet" id="subsheet-privacy">
+    <div class="profile-particles subsheet-particles"></div>
+  <div class="subsheet-header">
+    <button class="subsheet-back" onclick="closeSubsheet('privacy')">‹ Back</button>
+    <div class="subsheet-title">Privacy Center</div>
+  </div>
+  <div class="subsheet-content">
+    <div class="privacy-item" onclick="window.open('privacy.html', '_blank')">
+      <span>🔒</span><div><div class="privacy-item-title">Privacy Policy</div><div class="privacy-item-sub">How we handle your data</div></div><span>›</span>
+    </div>
+    <div class="privacy-item">
+      <span>📚</span><div><div class="privacy-item-title">Open Source Libraries</div><div class="privacy-item-sub">Firebase, Groq AI, Google Fonts</div></div>
+    </div>
+    <div class="privacy-item">
+      <span>🌿</span><div><div class="privacy-item-title">App Version</div><div class="privacy-item-sub">CalmCanvas v1.0 · May 2026</div></div>
+    </div>
+    <div class="privacy-item" onclick="restartTour()">
+      <span>🗺️</span><div><div class="privacy-item-title">Restart App Tour</div><div class="privacy-item-sub">See the feature walkthrough again</div></div><span>›</span>
+    </div>
+  </div>
+</div>
+
+<!-- Invite Friends -->
+<div class="profile-subsheet" id="subsheet-invite">
+  <div class="subsheet-header">
+    <button class="subsheet-back" onclick="closeSubsheet('invite')">‹ Back</button>
+    <div class="subsheet-title">Invite Friends</div>
+  </div>
+  <div class="subsheet-content">
+
+    <!-- Hero card -->
+    <div class="invite-hero-card">
+      <div class="invite-hero-icon">🎁</div>
+      <div class="invite-hero-title">Share CalmCanvas</div>
+      <div class="invite-hero-sub">
+        Invite a friend and both of you get <span class="invite-highlight">20% off</span> on any plan when they subscribe.
+      </div>
+    </div>
+
+    <!-- How it works -->
+    <div class="subsheet-field-group">
+      <div class="subsheet-label">How it works</div>
+      <div class="invite-step"><span class="invite-step-num">1</span><span>Share your unique invite link</span></div>
+      <div class="invite-step"><span class="invite-step-num">2</span><span>Friend signs up and subscribes</span></div>
+      <div class="invite-step"><span class="invite-step-num">3</span><span>You both get 20% off your next renewal</span></div>
+    </div>
+
+    <!-- Referral code -->
+    <div class="subsheet-field-group">
+      <div class="subsheet-label">Your Invite Link</div>
+      <div class="invite-code-row">
+        <div class="invite-code-text" id="inviteCodeText">calmcanvas.app/invite/loading...</div>
+        <button class="invite-copy-btn" onclick="copyInviteCode()">Copy</button>
+      </div>
+    </div>
+
+    <!-- Share buttons -->
+    <button class="subsheet-save-btn" onclick="shareInvite()">
+      🌿 Share Invite Link
+    </button>
+    <a class="subsheet-action-btn"
+      href="https://wa.me/?text=I%20use%20CalmCanvas%20for%20journaling%20and%20reflection.%20Join%20me%20and%20we%20both%20get%2020%25%20off%20%F0%9F%8C%BF"
+      target="_blank">
+      💬 Share on WhatsApp
+    </a>
+
+    <div class="subsheet-field-note" style="text-align:center;">
+      Discount applies on Plus and Studio plans. Valid for new subscribers only.
+    </div>
+  </div>
+</div>
+
+<!-- Login to Desktop -->
+<div class="profile-subsheet" id="subsheet-desktop-login">
+  <div class="subsheet-header">
+    <button class="subsheet-back" onclick="closeSubsheet('desktop-login'); stopDesktopScanner()">‹ Back</button>
+    <div class="subsheet-title">Login to Desktop</div>
+  </div>
+  <div class="subsheet-content">
+
+    <div class="subsheet-info-box">
+      💻 Open <strong>calmcanvas.app</strong> on your desktop browser and click "Login with Mobile" to see the QR code.
+    </div>
+
+    <!-- Scanner frame -->
+    <div class="qr-scanner-wrap">
+      <div class="qr-scanner-frame" id="qrScannerFrame">
+        <video id="qrVideo" autoplay playsinline muted></video>
+        <div class="qr-corner qr-corner-tl"></div>
+        <div class="qr-corner qr-corner-tr"></div>
+        <div class="qr-corner qr-corner-bl"></div>
+        <div class="qr-corner qr-corner-br"></div>
+        <div class="qr-scan-line" id="qrScanLine"></div>
+      </div>
+      <div class="qr-scanner-label">Point your camera at the QR code on your desktop</div>
+    </div>
+
+    <button class="subsheet-save-btn" id="qrStartBtn" onclick="startDesktopScanner()">
+      📷 Start Camera
+    </button>
+
+    <div class="subsheet-field-note" style="text-align:center;">
+      Desktop login is coming soon — this scanner will activate when the desktop app launches 🌿
+    </div>
+  </div>
+</div>
+
+<!-- Rate App -->
+<div class="profile-subsheet" id="subsheet-rate">
+  <div class="subsheet-header">
+    <button class="subsheet-back" onclick="closeSubsheet('rate')">‹ Back</button>
+    <div class="subsheet-title">Rate CalmCanvas</div>
+  </div>
+  <div class="subsheet-content">
+
+    <!-- Greeting card -->
+    <div class="rate-hero-card">
+      <div class="rate-hero-icon">🌿</div>
+      <div class="rate-hero-title">How are we doing?</div>
+      <div class="rate-hero-sub">Your honest feedback helps us build something genuinely useful.</div>
+    </div>
+
+    <!-- Emoji rating -->
+    <div class="subsheet-field-group">
+      <div class="subsheet-label">How satisfied are you?</div>
+      <div class="rate-emoji-row" id="rateEmojiRow">
+        <button class="rate-emoji-btn" data-rating="1" onclick="selectRating(1)">
+          <span class="rate-emoji">😞</span>
+          <span class="rate-emoji-label">Poor</span>
+        </button>
+        <button class="rate-emoji-btn" data-rating="2" onclick="selectRating(2)">
+          <span class="rate-emoji">😐</span>
+          <span class="rate-emoji-label">Okay</span>
+        </button>
+        <button class="rate-emoji-btn" data-rating="3" onclick="selectRating(3)">
+          <span class="rate-emoji">🙂</span>
+          <span class="rate-emoji-label">Good</span>
+        </button>
+        <button class="rate-emoji-btn" data-rating="4" onclick="selectRating(4)">
+          <span class="rate-emoji">😊</span>
+          <span class="rate-emoji-label">Great</span>
+        </button>
+        <button class="rate-emoji-btn" data-rating="5" onclick="selectRating(5)">
+          <span class="rate-emoji">🤩</span>
+          <span class="rate-emoji-label">Loving it</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Optional message -->
+    <div class="subsheet-field-group">
+      <div class="subsheet-label">Want to tell us more? (optional)</div>
+      <textarea class="subsheet-input subsheet-textarea"
+        id="rateMessageText"
+        placeholder="What do you love? What can we improve?"
+        rows="4"
+        maxlength="400"
+      ></textarea>
+    </div>
+
+    <button class="subsheet-save-btn" onclick="submitRating()">
+      Send Feedback 🌿
+    </button>
+
+    <!-- Store rating -->
+    <div class="subsheet-field-group" style="text-align:center;gap:12px;">
+      <div class="subsheet-label" style="text-align:center;">Rate us on app stores</div>
+      <a class="subsheet-action-btn" href="https://play.google.com/store" target="_blank" style="text-align:center;">
+        ⭐ Rate on Google Play
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ APP TOUR ═══ -->
+<div class="tour-dimmer" id="tourDimmer" onclick="endTour()"></div>
+
+<!-- Tooltip for feature highlights -->
+<div class="tour-glass-tooltip" id="tourTooltip">
+    <div class="profile-particles subsheet-particles"></div>
+  <div class="tour-arrow tour-arrow-none" id="tourArrow"></div>
+  <div class="tour-tip-header">
+    <span class="tour-tip-icon" id="tourTipIcon">🌿</span>
+    <span class="tour-tip-title" id="tourTipTitle"></span>
+  </div>
+  <div class="tour-tip-desc" id="tourTipDesc"></div>
+  <div class="tour-tip-footer">
+    <div class="tour-dots" id="tourDotsTooltip"></div>
+    <div class="tour-tip-btns">
+      <button class="tour-tip-skip" onclick="endTour()">Skip</button>
+      <button class="tour-tip-next" id="tourTipNext" onclick="nextTourStep()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Welcome card for center steps -->
+<div class="tour-welcome-card" id="tourWelcomeCard">
+    <div class="profile-particles subsheet-particles"></div>
+  <span class="tour-welcome-icon" id="tourWelcomeIcon">🌿</span>
+  <div class="tour-welcome-title" id="tourWelcomeTitle"></div>
+  <div class="tour-welcome-desc" id="tourWelcomeDesc"></div>
+  <div class="tour-dots" id="tourDotsWelcome" style="justify-content:center;margin-bottom:1.25rem;display:flex;"></div>
+  <button class="tour-welcome-start" id="tourWelcomeNext" onclick="nextTourStep()">Next →</button>
+  <button class="tour-welcome-skip-all" onclick="endTour()">Skip tour</button>
+</div>
+
+<!-- ═══ UPGRADE MODAL ═══ -->
+<div class="upgrade-overlay" id="upgradeModal">
+  <div class="upgrade-box">
+
+    <button class="upgrade-close" onclick="closeUpgradeModal()">✕</button>
+
+    <div class="upgrade-header">
+      <div class="upgrade-title">Unlock CalmCanvas</div>
+      <div class="upgrade-sub">Your journal. Deeper. More personal.</div>
+      <div class="upgrade-trial-note" id="upgradeTrialNote" style="display:none;"></div>
+    </div>
+
+    <!-- Free tier reminder -->
+    <div class="upgrade-free-strip">
+      🌿 Always free — Clarity · Voice · Affirmations · Gratitude · AI Search
+    </div>
+
+    <!-- Plans -->
+    <div class="upgrade-plans">
+
+      <!-- Plus -->
+      <div class="upgrade-plan-card upgrade-plan-featured">
+        <div class="upgrade-plan-badge">Most Popular</div>
+        <div class="upgrade-plan-name">Plus</div>
+        <div class="upgrade-plan-price-row">
+          <span class="upgrade-price-big">₹149</span>
+          <span class="upgrade-price-unit">/mo</span>
+        </div>
+        <div class="upgrade-plan-yearly-note">or ₹999/year — save 44%</div>
+        <div class="upgrade-divider"></div>
+        <ul class="upgrade-features">
+  <li>✦ Unlimited AI reflections</li>
+  <li>✦ 3 follow-up questions per reflection</li>
+  <li>✦ Brainstorm — find clarity in chaos</li>
+  <li>✦ Priority AI response speed</li>
+  <li>✦ Insights- A letter From Future self 🌿</li>
+</ul>
+
+        <div class="upgrade-pay-stack">
+          <button class="upgrade-pay-primary"
+            onclick="initiateRazorpayPayment('plus','monthly')">
+            Pay with Razorpay · India
+          </button>
+          <button class="upgrade-pay-secondary"
+            onclick="initiateStripePayment('plus','monthly')">
+            Stripe · International
+          </button>
+          <button class="upgrade-pay-year"
+            onclick="initiateRazorpayPayment('plus','yearly')">
+            ₹999/year — best value →
+          </button>
+        </div>
+      </div>
+
+      <!-- Studio -->
+      <div class="upgrade-plan-card upgrade-plan-studio">
+        <div class="upgrade-plan-name">Studio</div>
+        <div class="upgrade-plan-price-row">
+          <span class="upgrade-price-big">₹299</span>
+          <span class="upgrade-price-unit">/mo</span>
+        </div>
+        <div class="upgrade-plan-yearly-note">or ₹1999/year</div>
+        <div class="upgrade-divider"></div>
+        <ul class="upgrade-features">
+          <li>✦ Everything in Plus</li>
+          <li>✦ Inner Portrait</li>
+          <li>✦ Treasures scrapbook</li>
+          <li>✦ PDF memory export</li>
+          <li>✦ Early access to features</li>
+        </ul>
+        <div class="upgrade-pay-stack">
+          <button class="upgrade-pay-primary upgrade-pay-studio"
+            onclick="initiateRazorpayPayment('pro','monthly')">
+            Pay with Razorpay · India
+          </button>
+          <button class="upgrade-pay-secondary"
+            onclick="initiateStripePayment('pro','monthly')">
+            Stripe · International
+          </button>
+          <button class="upgrade-pay-year"
+            onclick="initiateRazorpayPayment('pro','yearly')">
+            ₹1999/year →
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="upgrade-trust">
+      <span>🔒 Cancel anytime</span>
+      <span>·</span>
+      <span>🌿 Data stays private</span>
+      <span>·</span>
+      <span>✦ 30-day trial</span>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ CROP MODAL ═══ -->
+<div class="crop-modal-overlay" id="cropModalOverlay">
+  <div class="crop-modal-box">
+    <div class="crop-modal-header">
+      <span class="crop-modal-title">Crop Photo</span>
+      <div class="crop-modal-btns">
+        <button class="crop-cancel-btn" onclick="cancelCrop()">Cancel</button>
+        <button class="crop-save-btn"   onclick="confirmCrop()">Use Photo ✓</button>
+      </div>
+    </div>
+    <div class="crop-modal-body">
+      <img id="cropImage" src="" alt="" style="max-width:100%;"/>
+    </div>
+  </div>
+</div>
+
+ <!-- Scripts (order matters!) -->
+  <script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

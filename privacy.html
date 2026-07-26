@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Privacy Policy — CalmCanvas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500&family=Caveat:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:      #f4eedf;
+      --moss:       #3d5c35;
+      --moss-light: #5a7d51;
+      --sage:       #7b9e80;
+      --gold:       #c9a84c;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Fixed enchanted forest background ── */
+    .bg-forest {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        url('assets/privacy-bg.jpg') center center / cover no-repeat;
+    }
+
+    /* Deep overlay to make glass cards readable */
+    .bg-forest::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(5, 12, 20, 0.38) 0%,
+        rgba(5, 12, 20, 0.28) 40%,
+        rgba(5, 12, 20, 0.45) 100%
+      );
+    }
+
+    /* ── Scrollable page content ── */
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 8rem;
+    }
+
+    /* ── Back button ── */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(244,238,223,0.55);
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      margin-bottom: 2.5rem;
+      transition: color 0.2s;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      letter-spacing: 0.02em;
+      text-decoration: none;
+    }
+    .back-btn:hover { color: rgba(244,238,223,0.90); }
+
+    /* ── Hero section ── */
+    .hero {
+      margin-bottom: 2.5rem;
+      animation: fadeUp 0.9s ease both;
+    }
+
+    /* Hero glass panel — like the PlantFashion card */
+    .hero-glass {
+      background: rgba(15, 25, 35, 0.45);
+      backdrop-filter: blur(32px);
+      -webkit-backdrop-filter: blur(32px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 3rem 2.5rem 2.5rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        0 16px 64px rgba(0, 0, 0, 0.40),
+        inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    }
+
+    /* Bokeh glow blobs inside hero — like the reference image */
+    .hero-glass::before {
+      content: '';
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle,
+        rgba(201, 168, 76, 0.12) 0%,
+        transparent 70%);
+      top: -60px;
+      right: -40px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hero-glass::after {
+      content: '';
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle,
+        rgba(60, 120, 180, 0.10) 0%,
+        transparent 70%);
+      bottom: -40px;
+      left: 60px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hero-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-brand {
+      font-family: 'Lora', serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.90);
+      letter-spacing: 0.02em;
+    }
+
+    .hero-secure {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.55);
+      letter-spacing: 0.03em;
+    }
+
+    .hero-main-title {
+      font-family: 'Lora', serif;
+      font-size: clamp(36px, 6vw, 54px);
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.95);
+      line-height: 1.1;
+      margin-bottom: 1.25rem;
+      letter-spacing: -0.02em;
+      text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-desc {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.60);
+      line-height: 1.7;
+      margin-bottom: 0.75rem;
+      max-width: 480px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-date {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.30);
+      letter-spacing: 0.06em;
+      margin-bottom: 2rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-read-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 24px;
+      background: rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.85);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.25s ease;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-read-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    /* ── Summary card ── */
+    .summary-card {
+      background: rgba(122, 158, 126, 0.10);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(122, 158, 126, 0.22);
+      border-radius: 20px;
+      padding: 1.5rem 1.75rem;
+      margin-bottom: 1.5rem;
+      box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.20),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      animation: fadeUp 0.7s 0.15s ease both;
+    }
+
+    .summary-card p {
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: 15px;
+      color: rgba(244, 238, 223, 0.80);
+      line-height: 1.90;
+    }
+
+    /* ── Section cards — frosted glass ── */
+    .section {
+      background: rgba(10, 20, 28, 0.42);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 20px;
+      padding: 1.75rem;
+      margin-bottom: 1.25rem;
+      box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: all 0.30s ease;
+      animation: fadeUp 0.65s ease both;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle bokeh glow inside each card */
+    .section::before {
+      content: '';
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      background: radial-gradient(circle,
+        rgba(201, 168, 76, 0.05) 0%,
+        transparent 70%);
+      top: -30px;
+      right: -20px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .section:hover {
+      background: rgba(15, 28, 38, 0.52);
+      border-color: rgba(255, 255, 255, 0.13);
+      transform: translateY(-2px);
+      box-shadow:
+        0 14px 44px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-icon { font-size: 20px; flex-shrink: 0; }
+
+    .section-title {
+      font-family: 'Lora', serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: rgba(244, 238, 223, 0.92);
+      letter-spacing: 0.01em;
+    }
+
+    .section p {
+      font-size: 13.5px;
+      color: rgba(244, 238, 223, 0.58);
+      line-height: 1.90;
+      margin-bottom: 0.75rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section p:last-child { margin-bottom: 0; }
+
+    .section ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section ul li {
+      font-size: 13.5px;
+      color: rgba(244, 238, 223, 0.58);
+      line-height: 1.72;
+      padding-left: 24px;
+      position: relative;
+    }
+
+    .section ul li::before {
+      content: '🌿';
+      position: absolute;
+      left: 0;
+      font-size: 11px;
+      top: 3px;
+    }
+
+    /* Highlight box inside sections */
+    .highlight {
+      background: rgba(201, 168, 76, 0.07);
+      border: 1px solid rgba(201, 168, 76, 0.18);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-top: 0.85rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .highlight p {
+      color: rgba(244, 238, 223, 0.72) !important;
+      font-size: 13px !important;
+      margin-bottom: 0 !important;
+    }
+
+    /* ── Contact card ── */
+    .contact-section {
+      background: rgba(30, 55, 35, 0.38);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(122, 158, 126, 0.20);
+      border-radius: 20px;
+      padding: 2.25rem 1.75rem;
+      margin-top: 2rem;
+      text-align: center;
+      box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.20),
+        inset 0 1px 0 rgba(122, 158, 126, 0.07);
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .contact-section h3 {
+      font-family: 'Lora', serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: rgba(244, 238, 223, 0.90);
+      margin-bottom: 8px;
+    }
+
+    .contact-section p {
+      font-size: 13px;
+      color: rgba(244, 238, 223, 0.50);
+      line-height: 1.80;
+    }
+
+    .contact-section a {
+      color: rgba(122, 158, 126, 0.90);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .contact-section a:hover { color: #f4eedf; }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(244, 238, 223, 0.199);
+    }
+
+    .footer-brand {
+      font-family: 'Caveat', cursive;
+      font-size: 28px;
+      color: rgba(244, 238, 223, 0.804);
+      margin-bottom: 4px;
+    }
+
+    .footer-tagline {
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: 15px;
+      color: rgba(244, 238, 223, 0.927);
+    }
+
+    /* ── Lantern glow particles (ambient) ── */
+    .lantern-glow {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      animation: lanternFloat linear infinite;
+      opacity: 0;
+    }
+
+    @keyframes lanternFloat {
+      0%   { transform: translateY(0px) translateX(0px); opacity: 0; }
+      15%  { opacity: 1; }
+      85%  { opacity: 0.6; }
+      100% { transform: translateY(-120px) translateX(20px); opacity: 0; }
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(122, 158, 126, 0.25);
+      border-radius: 2px;
+    }
+
+    /* ── Mobile ── */
+    @media (max-width: 600px) {
+      .page { padding: 1.75rem 1rem 6rem; }
+      .hero-glass { padding: 2rem 1.5rem; }
+      .hero-main-title { font-size: 32px; }
+      .section { padding: 1.25rem; }
+      .summary-card { padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Enchanted forest background -->
+  <div class="bg-forest"></div>
+
+  <!-- Ambient lantern glow particles -->
+  <div class="lantern-glow" style="width:6px;height:6px;background:rgba(255,200,80,0.7);left:15%;top:80%;animation-duration:8s;animation-delay:0s;box-shadow:0 0 12px 4px rgba(255,200,80,0.4);"></div>
+  <div class="lantern-glow" style="width:4px;height:4px;background:rgba(255,220,100,0.6);left:72%;top:85%;animation-duration:11s;animation-delay:2s;box-shadow:0 0 10px 3px rgba(255,220,100,0.35);"></div>
+  <div class="lantern-glow" style="width:5px;height:5px;background:rgba(255,180,60,0.65);left:40%;top:90%;animation-duration:9s;animation-delay:4s;box-shadow:0 0 14px 4px rgba(255,180,60,0.35);"></div>
+  <div class="lantern-glow" style="width:3px;height:3px;background:rgba(255,240,140,0.55);left:88%;top:88%;animation-duration:13s;animation-delay:1s;box-shadow:0 0 8px 3px rgba(255,240,140,0.30);"></div>
+  <div class="lantern-glow" style="width:4px;height:4px;background:rgba(200,255,160,0.45);left:25%;top:92%;animation-duration:10s;animation-delay:6s;box-shadow:0 0 10px 3px rgba(200,255,160,0.25);"></div>
+
+  <!-- Page content -->
+  <div class="page">
+
+    <button class="back-btn" onclick="history.back()">← Back to CalmCanvas</button>
+
+    <!-- ── HERO — PlantFashion style glass card ── -->
+    <div class="hero">
+      <div class="hero-glass">
+        <div class="hero-topbar">
+          <div class="hero-brand">🌿 CalmCanvas</div>
+          <div class="hero-secure">🛡 Secure</div>
+        </div>
+        <h1 class="hero-main-title">Privacy Policy</h1>
+        <p class="hero-desc">
+          Your privacy is important to us.<br/>
+          This Privacy Policy explains how CalmCanvas collects, uses, and protects your information.
+        </p>
+        <p class="hero-date">Last updated: May 2026</p>
+        <a class="hero-read-btn" href="#sections">
+          🛡 Read Full Policy
+        </a>
+      </div>
+    </div>
+
+    <!-- ── SECTIONS ── -->
+    <div id="sections">
+
+      <!-- Summary -->
+      <div class="summary-card">
+        <p>CalmCanvas is built on one simple belief — your journal is yours. We collect only what's necessary to run the app, we don't sell your data, and our team does not review your journal entries as part of normal app operation. This page explains exactly how everything works, in simple language.</p>
+      </div>
+
+      <!-- 1. Who We Are -->
+      <div class="section" style="animation-delay:0.05s">
+        <div class="section-header">
+          <span class="section-icon">🌿</span>
+          <h2 class="section-title">Who We Are</h2>
+        </div>
+        <p>CalmCanvas is a personal journaling app created by <strong style="color:rgba(244,238,223,0.85)">Kalam & Canvas</strong>. We are an independent product, not affiliated with any large corporation. When you use CalmCanvas, you're trusting a small, independent team that genuinely cares about your wellbeing. CalmCanvas is not therapy or emergency support - CalmCanvas is for reflection and emotional wellness. It is not a replacement for therapy, medical care, crisis care, or professional mental health support.</p>
+      </div>
+
+      <!-- 2. What Data We Collect -->
+      <div class="section" style="animation-delay:0.08s">
+        <div class="section-header">
+          <span class="section-icon">📖</span>
+          <h2 class="section-title">What Data We Collect</h2>
+        </div>
+        <p>We collect only what's needed to make the app work for you:</p>
+        <ul>
+          <li><strong style="color:rgba(244,238,223,0.82)">Account information</strong> — your name, email address, and optionally a profile photo</li>
+          <li><strong style="color:rgba(244,238,223,0.82)">Journal entries</strong> — the text you write, mood selections, sub-emotions, and AI reflections</li>
+          <li><strong style="color:rgba(244,238,223,0.82)">Quick Add entries</strong> — short one-line captures stored identically to full entries</li>
+          <li><strong style="color:rgba(244,238,223,0.82)">Gratitude entries</strong> — your daily gratitude items and AI reflections on them</li>
+          <li><strong style="color:rgba(244,238,223,0.82)">Preferences</strong> — language, affirmation settings, stored locally on your device</li>
+        </ul>
+        <div class="highlight">
+          <p>🌿 We do NOT collect your location, contacts, or any device data beyond what you explicitly provide.</p>
+        </div>
+      </div>
+
+      <!-- 3. Where Stored -->
+      <div class="section" style="animation-delay:0.11s">
+        <div class="section-header">
+          <span class="section-icon">☁️</span>
+          <h2 class="section-title">Where Your Data Is Stored</h2>
+        </div>
+        <p>Your journal entries are stored securely in <strong style="color:rgba(244,238,223,0.82)">Google Firebase (Firestore)</strong> — a trusted, enterprise-grade cloud database. Firebase encrypts all data both in transit (HTTPS) and at rest on their servers.</p>
+        <p>Your Firestore data is protected by security rules that ensure <strong style="color:rgba(244,238,223,0.82)">only you</strong> can access your own entries.</p>
+        <div class="highlight">
+          <p>🔒 Even as the developers of CalmCanvas, we cannot read your personal journal entries through the app.</p>
+        </div>
+      </div>
+
+      <!-- 4. How AI Uses Entries -->
+      <div class="section" style="animation-delay:0.14s">
+        <div class="section-header">
+          <span class="section-icon">🤖</span>
+          <h2 class="section-title">How AI Uses Your Entries</h2>
+        </div>
+        <p>CalmCanvas uses AI to help you reflect. Here is exactly what happens:</p>
+        <ul>
+          <li>When you press <strong style="color:rgba(244,238,223,0.82)">"Reflect with AI"</strong>, the text of that entry is sent to <strong style="color:rgba(244,238,223,0.82)">Groq API</strong> to generate a reflection</li>
+          <li>When you use <strong style="color:rgba(244,238,223,0.82)">"My Clarity"</strong>, your last 7 days of entries are sent to API for pattern analysis</li>
+          <li>The <strong style="color:rgba(244,238,223,0.82)">Emotional Memory Narrative</strong> is generated every 3 entries and used silently to improve reflection quality</li>
+          <li>The AI does <strong style="color:rgba(244,238,223,0.82)">not</strong> automatically read your entries — AI is used when you request reflection, clarity, AI search, gratitude reflection, or when CalmCanvas updates your emotional memory narrative after new entries.</li>
+        </ul>
+        <div class="highlight">
+          <p>🌿 Groq processes your text to generate responses according to its data handling policies. We do not intentionally use your journal entries to train our AI models.</p>
+        </div>
+      </div>
+
+      <!-- 5. Quick Add -->
+      <div class="section" style="animation-delay:0.17s">
+        <div class="section-header">
+          <span class="section-icon">✏️</span>
+          <h2 class="section-title">Quick Add Feature</h2>
+        </div>
+        <p>Quick Add entries are stored in the same private Firestore database as regular journal entries, with identical privacy protections. They are never shared or accessed by anyone other than you.</p>
+      </div>
+
+      <!-- 6. Profile & Photos -->
+      <div class="section" style="animation-delay:0.20s">
+        <div class="section-header">
+          <span class="section-icon">👤</span>
+          <h2 class="section-title">Profile Data & Photos</h2>
+        </div>
+        <p>Profile photos are stored in Firebase Storage and protected by access controls. They are used only to display your profile in CalmCanvas.</p>
+        <div class="highlight">
+          <p>🌿 Profile photos are stored only in your account and are never shared with third parties.</p>
+        </div>
+      </div>
+
+      <!-- 7. Notifications -->
+      <div class="section" style="animation-delay:0.23s">
+        <div class="section-header">
+          <span class="section-icon">🔔</span>
+          <h2 class="section-title">Notifications & Daily Affirmations</h2>
+        </div>
+        <p>If you enable daily affirmations, CalmCanvas will request permission to send browser notifications. This permission is entirely optional and can be revoked at any time in your browser settings.</p>
+        <p>Affirmation content is generated locally from a curated list — no personal data is sent to generate affirmations. We do not send marketing notifications of any kind.</p>
+      </div>
+
+      <!-- 8. Email -->
+      <div class="section" style="animation-delay:0.26s">
+        <div class="section-header">
+          <span class="section-icon">📧</span>
+          <h2 class="section-title">Email Communications</h2>
+        </div>
+        <p>If you provide an email address for updates, we store it securely and use it only for the purpose you specified. We never sell email addresses. Weekly email summaries are a planned future feature — not yet active.</p>
+      </div>
+
+      <!-- 9. Feedback -->
+      <div class="section" style="animation-delay:0.29s">
+        <div class="section-header">
+          <span class="section-icon">💬</span>
+          <h2 class="section-title">Feedback & Help Submissions</h2>
+        </div>
+        <p>When you submit feedback through Profile → Help & Feedback, we receive your message type, text, and account email. This is stored in a separate Firestore collection that only developers can access. Your journal entries are never included in the feedback system.</p>
+      </div>
+
+      <!-- 10. Language -->
+      <div class="section" style="animation-delay:0.32s">
+        <div class="section-header">
+          <span class="section-icon">🌐</span>
+          <h2 class="section-title">Language & Translation</h2>
+        </div>
+        <p>CalmCanvas automatically detects the language you write in and responds accordingly. Your language preference is stored locally on your device — no additional data is sent for language detection.</p>
+      </div>
+
+      <!-- 11. Subscription -->
+      <div class="section" style="animation-delay:0.35s">
+        <div class="section-header">
+          <span class="section-icon">✦</span>
+          <h2 class="section-title">Future Subscription Plans</h2>
+        </div>
+        <p>CalmCanvas is currently free. We plan to introduce optional subscription plans in the future. Payment processing will be handled by a trusted third-party payment provider. We will never store payment card details ourselves.</p>
+      </div>
+
+      <!-- 12. What We Never Do -->
+      <div class="section" style="animation-delay:0.38s">
+        <div class="section-header">
+          <span class="section-icon">🚫</span>
+          <h2 class="section-title">What We Never Do</h2>
+        </div>
+        <ul>
+          <li>We never sell your data to anyone, ever</li>
+          <li>We never share your journal entries with third parties for advertising</li>
+          <li>We never use your entries to train AI models</li>
+          <li>We never show you ads based on what you write</li>
+          <li>We never share your personal information with other users</li>
+          <li>We never access your entries without your explicit action</li>
+          <li>We never store payment card details</li>
+          <li>We never send marketing notifications without your permission</li>
+        </ul>
+      </div>
+
+      <!-- 13. Your Rights -->
+      <div class="section" style="animation-delay:0.41s">
+        <div class="section-header">
+          <span class="section-icon">⚙️</span>
+          <h2 class="section-title">Your Rights & Controls</h2>
+        </div>
+        <p>You are in full control of your data at all times:</p>
+        <ul>
+          <li><strong style="color:rgba(244,238,223,0.82)">Delete entries</strong> — delete any entry anytime, permanently removed after 7 days</li>
+          <li><strong style="color:rgba(244,238,223,0.82)">Delete your account</strong> — contact us and we delete all your data within 7 days</li>
+          <li><strong style="color:rgba(244,238,223,0.82)">Skip AI</strong> — write freely without ever using AI reflection</li>
+          <li><strong style="color:rgba(244,238,223,0.82)">Remove profile photo</strong> — delete your photo anytime from Account Settings</li>
+          <li><strong style="color:rgba(244,238,223,0.82)">Disable notifications</strong> — revoke anytime in browser or Profile settings</li>
+        </ul>
+      </div>
+
+      <!-- 14. Children -->
+      <div class="section" style="animation-delay:0.44s">
+        <div class="section-header">
+          <span class="section-icon">👶</span>
+          <h2 class="section-title">Children's Privacy</h2>
+        </div>
+        <p>CalmCanvas is not intended for children under the age of 13. We do not knowingly collect personal information from children under 13. If you believe a child has provided us with personal information, please contact us immediately.</p>
+      </div>
+
+      <!-- 15. Changes -->
+      <div class="section" style="animation-delay:0.47s">
+        <div class="section-header">
+          <span class="section-icon">🔄</span>
+          <h2 class="section-title">Changes to This Policy</h2>
+        </div>
+        <p>If we make meaningful changes to this Privacy Policy, we will notify you inside the app before the changes take effect. We will never reduce your privacy rights without giving you clear notice and the option to delete your account.</p>
+      </div>
+
+      <!-- Contact -->
+      <div class="contact-section">
+        <h3>Questions or Concerns?</h3>
+        <p>
+          If you have any questions about your privacy, want to delete your account,
+          or have any concerns — we're here.<br/><br/>
+          Email us at: <a href="mailto:kalamcanvas@gmail.com">kalamcanvas@gmail.com</a><br/>
+          We respond within 48 hours.
+        </p>
+      </div>
+
+    </div><!-- /sections -->
+
+    <!-- Footer -->
+    <div class="footer">
+      <div class="footer-brand">🌿 CalmCanvas</div>
+      <div class="footer-tagline">by Kalam & Canvas — write. reflect. understand.</div>
+    </div>
+
+  </div><!-- /page -->
+
+</body>
+</html>

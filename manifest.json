@@ -1,0 +1,24 @@
+{
+  "name": "CalmCanvas",
+  "short_name": "CalmCanvas",
+  "description": "A calm space to write, reflect and grow — by Kalam & Canvas",
+  "start_url": "./splash.html",
+  "display": "standalone",
+  "background_color": "#0e2216",
+  "theme_color": "#2d5a3d",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

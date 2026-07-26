@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CalmCanvas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: #0e1f0e;
+    }
+
+    .splash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      opacity: 0;
+      animation: splashFadeIn 1.2s ease 0.2s forwards;
+    }
+
+    /* Full bleed artwork */
+    .splash-art {
+      position: absolute;
+      inset: 0;
+      background: url('assets/splash.jpg') center center / cover no-repeat;
+    }
+
+    /* Subtle overlay for text readability */
+    .splash-art::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(8, 22, 8, 0.08) 0%,
+        rgba(8, 22, 8, 0.0) 40%,
+        rgba(8, 22, 8, 0.55) 100%
+      );
+    }
+
+    /* Bottom text area */
+    .splash-bottom {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 0 2rem 3.5rem;
+      text-align: center;
+      z-index: 2;
+    }
+
+    .splash-tagline {
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.65);
+      letter-spacing: 0.04em;
+      margin-bottom: 2rem;
+      text-shadow: 0 1px 8px rgba(0,0,0,0.4);
+      animation: splashFadeUp 1s ease 1s both;
+    }
+
+    .splash-enter-btn {
+      display: inline-block;
+      padding: 14px 40px;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 100px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      color: #fff;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      animation: splashFadeUp 1s ease 1.4s both;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.2);
+    }
+
+    .splash-enter-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+    }
+
+    .splash-by {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      color: rgba(255,255,255,0.3);
+      margin-top: 1.25rem;
+      letter-spacing: 0.08em;
+      animation: splashFadeUp 1s ease 1.6s both;
+    }
+
+    @keyframes splashFadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes splashFadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Auto-transition overlay */
+    .splash-exit {
+      position: fixed;
+      inset: 0;
+      background: #0e1f0e;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+
+    .splash-exit.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+  </style>
+</head>
+<body>
+  <div class="splash">
+    <div class="splash-art"></div>
+    <div class="splash-bottom">
+      <div class="splash-tagline">write. reflect. understand.</div>
+      <button class="splash-enter-btn" onclick="enterApp()">
+        Begin →
+      </button>
+      <div class="splash-by">a product by Kalam & Canvas</div>
+    </div>
+  </div>
+
+  <div class="splash-exit" id="splashExit"></div>
+
+  <script>
+    // Check if user already logged in — skip splash
+    const hasUser = localStorage.getItem('cc_user');
+    const justLoggedOut = sessionStorage.getItem('cc_logout');
+
+    if (hasUser && !justLoggedOut) {
+      // Already logged in — go straight to app
+      window.location.replace('index.html');
+    }
+
+    // Auto-advance after 10 seconds if user doesn't tap
+    let autoTimer = setTimeout(() => enterApp(), 10000);
+
+    function enterApp() {
+      clearTimeout(autoTimer);
+      const exit = document.getElementById('splashExit');
+      exit.classList.add('active');
+      setTimeout(() => {
+        window.location.href = 'login.html';
+      }, 800);
+    }
+  </script>
+</body>
+</html>
